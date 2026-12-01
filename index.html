@@ -42,6 +42,18 @@ header{position:relative}
 .empanel .warn{margin:2px 0 4px;font-size:.76rem}
 .empanel .row{padding:9px 0}.empanel .call{padding:6px 16px;font-size:1rem}
 .hbar{gap:8px}
+.tile.soon{position:relative;opacity:.72;cursor:default;background:#fbfdfd;border:1.5px dashed #b9cfcf;box-shadow:none}
+.tile.soon em{position:absolute;top:8px;inset-inline-end:8px;background:#f2b705;color:#3b2f00;font-style:normal;font-size:.68rem;font-weight:800;border-radius:10px;padding:2px 8px}
+.tile.soon .ic{background:#eef3f3;color:#7a9a9a}
+.srow{display:flex;gap:8px;margin-top:12px}.srow .search{margin:0;flex:1}
+.pibtn{background:#fff;color:var(--teal-d);border:0;border-radius:14px;padding:0 14px;height:46px;font-weight:800;font-size:.88rem;box-shadow:0 1px 6px #062b2b33;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.pibtn .pi{font-size:1.1rem;font-weight:900}
+.empanel .sub{font-weight:800;font-size:.8rem;color:var(--muted);margin:10px 0 2px}
+.empanel .go{padding:7px 16px}
+.toast{position:fixed;bottom:18px;inset-inline:16px;background:#132626;color:#fff;border-radius:14px;padding:12px 14px;font-size:.85rem;text-align:center;z-index:99;display:none}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px}.chip{border:0;background:#fff;border-radius:18px;padding:7px 14px;font:inherit;font-size:.82rem;box-shadow:0 1px 4px #0f2a2a18;white-space:nowrap;color:var(--teal-d)}.chip.on{background:var(--teal);color:#fff}
+.ad{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.ad:last-child{border:0}.ad .th{width:56px;height:56px;border-radius:12px;background:#e6f4f4;display:grid;place-items:center;font-size:1.6rem;flex:none}.ad .t{flex:1}.ad .t b{display:block}.ad .t span{font-size:.78rem;color:var(--muted)}.ad .p{font-weight:800;color:var(--teal-d);white-space:nowrap}
+.frm input,.frm select,.frm textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;padding:11px;font:inherit;margin-bottom:8px}.frm button{width:100%;border:0;background:var(--teal);color:#fff;border-radius:22px;padding:12px;font:inherit;font-weight:700}
 </style></head><body>
 <header><div class="hbar">
  <div class="mark"><svg width="32" height="32" viewBox="0 0 48 48"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0d7377"/><stop offset="1" stop-color="#095e61"/></linearGradient></defs><path d="M24 4C14.6 4 7 11.4 7 20.5 7 32 24 45 24 45s17-13 17-24.5C41 11.4 33.4 4 24 4z" fill="url(#g)"/><circle cx="19.5" cy="17.5" r="3.1" fill="#fff"/><circle cx="28.5" cy="17.5" r="3.1" fill="#fff"/><circle cx="19.5" cy="26" r="3.1" fill="#fff"/><circle cx="28.5" cy="26" r="3.1" fill="#fff"/></svg></div>
@@ -51,7 +63,7 @@ header{position:relative}
  <div class="langsel" id="ls"><div class="langcur" id="lc" role="button" tabindex="0"><span id="lct">العربية</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m6 9 6 6 6-6"/></svg></div>
  <div class="langmenu"><button data-l="ar">العربية</button><button data-l="en">English</button></div></div>
 </div>
-<div id="hh"><div class="search"><input id="q" type="search" data-ph="search" placeholder="ابحث عن خدمة…"></div></div>
+<div id="hh"><div class="srow"><div class="search"><input id="q" type="search" data-ph="search" placeholder="ابحث عن خدمة…"></div><button class="pibtn" id="pib"><span class="pi">π</span><span id="pibt" data-i="signin">دخول بـ Pi</span></button></div></div>
 <div id="bh" class="hide" style="margin-top:12px"><button class="back" id="bk" data-i="back">رجوع</button></div>
 <div class="empanel" id="ep"><div class="warn" data-i="emN"></div><div id="emList"></div></div></header>
 <main id="home">
@@ -59,30 +71,57 @@ header{position:relative}
  <div class="grid" id="tiles"></div>
 </main>
 <main id="inner" class="hide"></main>
+<div class="toast" id="toast"></div>
 <script>
 var lang=localStorage.getItem("hub_l")||"ar";
 var D={ar:{app:"مكاني",tag:"كل خدماتك في مكان واحد",search:"ابحث عن خدمة…",back:"رجوع",urgent:"طوارئ",everyday:"خدمات يومية",emergency:"أرقام الطوارئ والشرطة",emergencyS:"إسعاف 123 · شرطة 122 · مطافئ 180",open:"افتح",call:"اتصل",
- tr:"مواصلات ذكية",trS:"أوبر · إنردرايف · كريم",tp:"صنايعية وفنيين",tpS:"مستر ريبير",ho:"أقرب مستشفى",hoS:"على الخريطة حولك",hs:"خدمات المنزل",hsS:"خدماتي",ph:"أقرب صيدلية",phS:"على الخريطة حولك",fd:"توصيل أكل",fdS:"طلبات",bs:"بيع وشراء مستعمل",bsS:"كراكيبو",re:"عقارات",reS:"زيزينيا",mk:"سوق المستعمل",mkS:"روبابيكيا",
+ tr:"مواصلات ذكية",trS:"احجز مشوارك",tp:"صنايعية وفنيين",tpS:"سباك · كهربائي · نجار",ho:"أقرب مستشفى",hoS:"على الخريطة حولك",hs:"خدمات المنزل",hsS:"نضافة · صيانة · دروس",ph:"أقرب صيدلية",phS:"على الخريطة حولك",fd:"توصيل أكل",fdS:"اطلب أكلك لحد البيت",bs:"بيع وشراء مستعمل",bsS:"أثاث · أجهزة · موبايلات",nw:"سوق الجديد",nwS:"منتجات جديدة",soon:"قريباً",hoS2:"افتح الخريطة",nearT:"الأقرب إليك",signin:"دخول بـ Pi",signedAs:"أهلاً",needPi:"افتح مكاني من متصفح Pi للدخول",re:"عقارات",reS:"للبيع وللإيجار",mk:"سوق المستعمل",mkS:"إعلانات مبوبة مجانية",
  emBtn:"الطوارئ",emT:"أرقام الطوارئ الرسمية في مصر",emN:"أرقام رسمية للجهات المعنية. اضغط على الرقم للاتصال. التطبيق نفسه لا يقدم خدمة إسعاف أو شرطة.",
  e122:"الشرطة (النجدة)",e123:"الإسعاف",e180:"الحماية المدنية (المطافئ)",e126:"شرطة السياحة",e128:"شرطة المرور",e121:"طوارئ الكهرباء",e125:"طوارئ المياه",e129:"طوارئ الغاز الطبيعي",
  trT:"مواصلات ذكية",trN:"كل خيار يفتح تطبيق الشركة أو موقعها. الحجز والدفع يتمان داخل تطبيقها.",uber:"أوبر",uberS:"افتح موقع أوبر",ind:"إنردرايف",indS:"افتح موقع إنردرايف",car:"كريم",carS:"افتح موقع كريم"}
 ,en:{app:"Makani",tag:"All your services in one place",search:"Search a service…",back:"Back",urgent:"Emergency",everyday:"Everyday services",emergency:"Emergency & police numbers",emergencyS:"Ambulance 123 · Police 122 · Fire 180",open:"Open",call:"Call",
- tr:"Smart transport",trS:"Uber · inDrive · Careem",tp:"Tradespeople",tpS:"Mr Repair",ho:"Nearest hospital",hoS:"On the map near you",hs:"Home services",hsS:"Khadamati",ph:"Nearest pharmacy",phS:"On the map near you",fd:"Food delivery",fdS:"Talabat",bs:"Buy & sell used",bsS:"Krakibo",re:"Real estate",reS:"Zezenia",mk:"Used market",mkS:"Robabikia",
+ tr:"Smart transport",trS:"Book a ride",tp:"Tradespeople",tpS:"Plumber · electrician · carpenter",ho:"Nearest hospital",hoS:"On the map near you",hs:"Home services",hsS:"Cleaning · repairs · lessons",ph:"Nearest pharmacy",phS:"On the map near you",fd:"Food delivery",fdS:"Order food to your door",bs:"Buy & sell used",bsS:"Furniture · appliances · phones",nw:"New market",nwS:"New products",soon:"Coming soon",hoS2:"Open map",nearT:"Near you",signin:"Sign in with Pi",signedAs:"Hi",needPi:"Open Makani in Pi Browser to sign in",re:"Real estate",reS:"For sale and for rent",mk:"Used market",mkS:"Free classified ads",
  emBtn:"Emergency",emT:"Official emergency numbers in Egypt",emN:"Tap a number to call. These are the official agencies' numbers. This app does not provide ambulance or police service.",
  e122:"Police",e123:"Ambulance",e180:"Civil Defense (Fire)",e126:"Tourist Police",e128:"Traffic Police",e121:"Electricity emergency",e125:"Water emergency",e129:"Natural gas emergency",
  trT:"Smart transport",trN:"Each option opens the company's app or site. Booking and payment happen inside theirs.",uber:"Uber",uberS:"Open Uber's site",ind:"inDrive",indS:"Open inDrive's site",car:"Careem",carS:"Open Careem's site"}};
 var T=function(k){return D[lang][k]||k};
-var IC={tr:'<path d="M5 17h14M6 17l1.5-6h9L18 17M7 17v2M17 17v2M8.5 13h7"/>',tp:'<path d="M14.7 6.3a4 4 0 0 0-5 5L3 18l3 3 6.7-6.7a4 4 0 0 0 5-5l-2.4 2.4-2.3-.7-.7-2.3z"/>',ho:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M12 8v6M9 11h6"/>',hs:'<path d="M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/>',ph:'<path d="M10.5 20.5 3.5 13.5a4.9 4.9 0 0 1 7-7l7 7a4.9 4.9 0 0 1-7 7zM8 8l8 8"/>',fd:'<path d="M6 3v8a2 2 0 0 0 2 2v8M10 3v8M18 3c-2 2-3 5-3 8h3v10"/>',bs:'<path d="M6 7h12l-1 13H7zM9 7a3 3 0 0 1 6 0"/>',re:'<path d="M4 21V5l8-2v18M12 9l8 2v10M8 9h1M8 13h1M8 17h1"/>',mk:'<path d="M3 9l2-5h14l2 5M4 9v11h16V9M9 20v-6h6v6"/>'};
-var TILES=[["tr","#transport"],["tp","https://fanni-testnet.onrender.com/"],["ho","https://www.google.com/maps/search/?api=1&query=hospital"],["hs","https://aesthetic-sfogliatella-9d4f31.netlify.app/"],["ph","https://www.google.com/maps/search/?api=1&query=pharmacy"],["fd","https://www.talabat.com/egypt"],["bs","https://wonderful-gumdrop-02b33d.netlify.app/"],["re","https://zezenia-testnet.onrender.com/"],["mk","https://robabikia.onrender.com/"]];
+var IC={tr:'<path d="M5 17h14M6 17l1.5-6h9L18 17M7 17v2M17 17v2M8.5 13h7"/>',tp:'<path d="M14.7 6.3a4 4 0 0 0-5 5L3 18l3 3 6.7-6.7a4 4 0 0 0 5-5l-2.4 2.4-2.3-.7-.7-2.3z"/>',ho:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M12 8v6M9 11h6"/>',hs:'<path d="M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/>',ph:'<path d="M10.5 20.5 3.5 13.5a4.9 4.9 0 0 1 7-7l7 7a4.9 4.9 0 0 1-7 7zM8 8l8 8"/>',fd:'<path d="M6 3v8a2 2 0 0 0 2 2v8M10 3v8M18 3c-2 2-3 5-3 8h3v10"/>',bs:'<path d="M6 7h12l-1 13H7zM9 7a3 3 0 0 1 6 0"/>',re:'<path d="M4 21V5l8-2v18M12 9l8 2v10M8 9h1M8 13h1M8 17h1"/>',nw:'<path d="M12 3l2.6 5.3 5.9.9-4.2 4.1 1 5.8L12 16.3 6.7 19.1l1-5.8L3.5 9.2l5.9-.9z"/>',mk:'<path d="M3 9l2-5h14l2 5M4 9v11h16V9M9 20v-6h6v6"/>'};
+var TILES=[["tr","#transport"],["tp","https://fanni-testnet.onrender.com/"],["hs","https://aesthetic-sfogliatella-9d4f31.netlify.app/"],["fd","https://www.talabat.com/egypt"],["bs","#used"],["nw",""],["re","#estate"]];
 function ico(k,s){return '<svg width="'+(s||24)+'" height="'+(s||24)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+IC[k]+'</svg>'}
-function tiles(){var q=(document.getElementById("q").value||"").trim().toLowerCase();var h="";TILES.forEach(function(t){var k=t[0];var txt=(T(k)+" "+T(k+"S")).toLowerCase();if(q&&txt.indexOf(q)<0)return;var ext=t[1].charAt(0)!="#";h+='<a class="tile" href="'+t[1]+'"'+(ext?' target="_blank" rel="noopener"':'')+'><div class="ic">'+ico(k)+'</div><b>'+T(k)+'</b><span>'+T(k+"S")+'</span></a>'});document.getElementById("tiles").innerHTML=h}
+function tiles(){var q=(document.getElementById("q").value||"").trim().toLowerCase();var h="";TILES.forEach(function(t){var k=t[0];var txt=(T(k)+" "+T(k+"S")).toLowerCase();if(q&&txt.indexOf(q)<0)return;if(!t[1]){h+='<div class="tile soon" aria-disabled="true"><em>'+T("soon")+'</em><div class="ic">'+ico(k)+'</div><b>'+T(k)+'</b><span>'+T(k+"S")+'</span></div>';return}var ext=t[1].charAt(0)!="#";h+='<a class="tile" href="'+t[1]+'"'+(ext?' target="_blank" rel="noopener"':'')+'><div class="ic">'+ico(k)+'</div><b>'+T(k)+'</b><span>'+T(k+"S")+'</span></a>'});document.getElementById("tiles").innerHTML=h}
 function link(h,t){return '<a class="go" href="'+h+'" target="_blank" rel="noopener">'+t+'</a>'}
+
+var UC=[["all","الكل","All"],["fur","أثاث","Furniture"],["app","أجهزة","Appliances"],["ph","موبايلات","Phones"],["oth","أخرى","Other"]];
+var UE={fur:"🛋️",app:"🧺",ph:"📱",oth:"📦"};
+var UADS=[{t:"كنبة 3 مقاعد حالة ممتازة",te:"3-seat sofa, excellent condition",c:"fur",p:4500,city:"الإسكندرية"},{t:"غسالة أوتوماتيك 7 كيلو",te:"7kg automatic washer",c:"app",p:6000,city:"سموحة"},{t:"موبايل بحالة الجديد",te:"Phone like new",c:"ph",p:3200,city:"سيدي بشر"},{t:"سرير مفرد مع مرتبة",te:"Single bed with mattress",c:"fur",p:1800,city:"العجمي"}];
+var ucat="all";
+function myAds(){try{return JSON.parse(localStorage.getItem("mk_ads")||"[]")}catch(e){return[]}}
+function adRow(a,own){var ar=lang=="ar";return '<div class="ad"><div class="th">'+UE[a.c]+'</div><div class="t"><b>'+(ar?a.t:(a.te||a.t))+'</b><span>'+a.city+(own?(ar?" · إعلانك (على جهازك فقط)":" · your ad (this device only)"):"")+'</span></div><div class="p">'+a.p+(ar?" ج":" EGP")+'</div></div>'}
+function usedBuild(){var ar=lang=="ar";var h='<div class="sec">'+(ar?"بيع وشراء مستعمل":"Buy & sell used")+'</div><div class="note">'+(ar?"معاينة: الإعلانات دي أمثلة. مفيش دفع جوه التطبيق، والاتفاق بين البائع والمشتري.":"Preview: these ads are samples. No payments in the app; buyer and seller agree directly.")+'</div><div class="chips">';
+UC.forEach(function(c){h+='<button class="chip'+(ucat==c[0]?' on':'')+'" data-c="'+c[0]+'">'+(ar?c[1]:c[2])+'</button>'});h+='</div><div class="card">';
+var all=myAds().map(function(a){a.own=1;return a}).concat(UADS);var n=0;all.forEach(function(a){if(ucat!="all"&&a.c!=ucat)return;n++;h+=adRow(a,a.own)});if(!n)h+='<div class="row">'+(ar?"مفيش إعلانات":"No ads")+'</div>';
+h+='</div><div class="sec">'+(ar?"أضف إعلان":"Post an ad")+'</div><div class="card frm"><input id="ut" placeholder="'+(ar?"عنوان الإعلان":"Title")+'"><input id="up" type="number" placeholder="'+(ar?"السعر (جنيه)":"Price (EGP)")+'"><select id="uc">'+UC.slice(1).map(function(c){return '<option value="'+c[0]+'">'+(ar?c[1]:c[2])+'</option>'}).join('')+'</select><input id="ucity" placeholder="'+(ar?"المنطقة":"Area")+'"><button id="upost">'+(ar?"انشر الإعلان":"Publish")+'</button></div>';return h}
+function usedBind(){document.querySelectorAll(".chip").forEach(function(b){b.onclick=function(){ucat=b.dataset.c;document.getElementById("inner").innerHTML=usedBuild();usedBind()}});var p=document.getElementById("upost");if(p)p.onclick=function(){var t=document.getElementById("ut").value.trim(),pr=document.getElementById("up").value;if(!t||!pr){toast(lang=="ar"?"اكتب العنوان والسعر":"Enter title and price");return}var a=myAds();a.unshift({t:t,c:document.getElementById("uc").value,p:pr,city:document.getElementById("ucity").value||"-"});localStorage.setItem("mk_ads",JSON.stringify(a));document.getElementById("inner").innerHTML=usedBuild();usedBind();toast(lang=="ar"?"تم الحفظ على جهازك":"Saved on your device")}}
+
+var RM="sale",RT="all";
+var RTY=[["all","الكل","All"],["apt","شقة","Apartment"],["vil","فيلا","Villa"],["shp","محل","Shop"],["lnd","أرض","Land"]];
+var RE={apt:"🏢",vil:"🏡",shp:"🏪",lnd:"🌿"};
+var RADS=[{t:"شقة 3 غرف قريبة من البحر",te:"3-bedroom flat near the sea",m:"sale",c:"apt",p:2400000,city:"سيدي بشر",a:140,b:3},{t:"شقة 2 غرفة مفروشة",te:"Furnished 2-bedroom flat",m:"rent",c:"apt",p:7000,city:"سموحة",a:100,b:2},{t:"فيلا مع حديقة",te:"Villa with garden",m:"sale",c:"vil",p:9500000,city:"برج العرب",a:300,b:5},{t:"محل تجاري على شارع رئيسي",te:"Shop on a main street",m:"rent",c:"shp",p:12000,city:"العجمي",a:45,b:0},{t:"أرض للبناء",te:"Building land",m:"sale",c:"lnd",p:1800000,city:"النهضة",a:400,b:0}];
+function myRe(){try{return JSON.parse(localStorage.getItem("mk_re")||"[]")}catch(e){return[]}}
+function reRow(a,own){var ar=lang=="ar";var per=a.m=="rent"?(ar?" ج/شهر":" EGP/mo"):(ar?" ج":" EGP");return '<div class="ad"><div class="th">'+RE[a.c]+'</div><div class="t"><b>'+(ar?a.t:(a.te||a.t))+'</b><span>'+a.city+(a.a?" · "+a.a+(ar?" م²":" m²"):"")+(a.b?" · "+a.b+(ar?" غرف":" rooms"):"")+(own?(ar?" · إعلانك (على جهازك فقط)":" · your ad (this device only)"):"")+'</span></div><div class="p">'+Number(a.p).toLocaleString(ar?"ar-EG":"en")+per+'</div></div>'}
+function estBuild(){var ar=lang=="ar";var h='<div class="sec">'+(ar?"عقارات":"Real estate")+'</div><div class="note">'+(ar?"معاينة: الإعلانات دي أمثلة. مفيش دفع جوه التطبيق، والاتفاق بين صاحب العقار والمهتم.":"Preview: these ads are samples. No payments in the app; owner and buyer agree directly.")+'</div><div class="chips"><button class="chip rm'+(RM=="sale"?' on':'')+'" data-m="sale">'+(ar?"للبيع":"For sale")+'</button><button class="chip rm'+(RM=="rent"?' on':'')+'" data-m="rent">'+(ar?"للإيجار":"For rent")+'</button></div><div class="chips">';
+RTY.forEach(function(c){h+='<button class="chip rt'+(RT==c[0]?' on':'')+'" data-c="'+c[0]+'">'+(ar?c[1]:c[2])+'</button>'});h+='</div><div class="card">';
+var all=myRe().map(function(a){a.own=1;return a}).concat(RADS);var n=0;all.forEach(function(a){if(a.m!=RM||(RT!="all"&&a.c!=RT))return;n++;h+=reRow(a,a.own)});if(!n)h+='<div class="row">'+(ar?"مفيش إعلانات":"No ads")+'</div>';
+h+='</div><div class="sec">'+(ar?"أضف إعلان عقار":"Post a property")+'</div><div class="card frm"><select id="rm2"><option value="sale">'+(ar?"للبيع":"For sale")+'</option><option value="rent">'+(ar?"للإيجار":"For rent")+'</option></select><input id="rt1" placeholder="'+(ar?"عنوان الإعلان":"Title")+'"><select id="rc">'+RTY.slice(1).map(function(c){return '<option value="'+c[0]+'">'+(ar?c[1]:c[2])+'</option>'}).join('')+'</select><input id="rp" type="number" placeholder="'+(ar?"السعر (جنيه)":"Price (EGP)")+'"><input id="ra" type="number" placeholder="'+(ar?"المساحة (م²)":"Area (m²)")+'"><input id="rb" type="number" placeholder="'+(ar?"عدد الغرف":"Rooms")+'"><input id="rcity" placeholder="'+(ar?"المنطقة":"Area name")+'"><button id="rpost">'+(ar?"انشر الإعلان":"Publish")+'</button></div>';return h}
+function estBind(){var r=function(){document.getElementById("inner").innerHTML=estBuild();estBind()};document.querySelectorAll(".rm").forEach(function(b){b.onclick=function(){RM=b.dataset.m;r()}});document.querySelectorAll(".rt").forEach(function(b){b.onclick=function(){RT=b.dataset.c;r()}});var p=document.getElementById("rpost");if(p)p.onclick=function(){var t=document.getElementById("rt1").value.trim(),pr=document.getElementById("rp").value;if(!t||!pr){toast(lang=="ar"?"اكتب العنوان والسعر":"Enter title and price");return}var a=myRe();a.unshift({t:t,m:document.getElementById("rm2").value,c:document.getElementById("rc").value,p:pr,a:document.getElementById("ra").value,b:document.getElementById("rb").value,city:document.getElementById("rcity").value||"-"});localStorage.setItem("mk_re",JSON.stringify(a));RM=a[0].m;r();toast(lang=="ar"?"تم الحفظ على جهازك":"Saved on your device")}}
 function inner(){var s=location.hash.slice(1);var home=document.getElementById("home"),inn=document.getElementById("inner");
  document.getElementById("hh").classList.toggle("hide",!!s);document.getElementById("bh").classList.toggle("hide",!s);
  home.classList.toggle("hide",!!s);inn.classList.toggle("hide",!s);if(!s)return;var h="";
  if(s=="emergency"){h+='<div class="sec">'+T("emT")+'</div><div class="warn">'+T("emN")+'</div><div class="card">';[["122","e122"],["123","e123"],["180","e180"],["126","e126"],["128","e128"],["121","e121"],["125","e125"],["129","e129"]].forEach(function(r){h+='<div class="row"><div class="t"><b>'+T(r[1])+'</b></div><a class="call" href="tel:'+r[0]+'">'+r[0]+'</a></div>'});h+='</div>'}
  if(s=="transport"){h+='<div class="sec">'+T("trT")+'</div><div class="note">'+T("trN")+'</div><div class="card">';[["uber","https://m.uber.com/"],["ind","https://indrive.com/"],["car","https://www.careem.com/"]].forEach(function(r){h+='<div class="row"><div class="t"><b>'+T(r[0])+'</b><span>'+T(r[0]+"S")+'</span></div>'+link(r[1],T("open"))+'</div>'});h+='</div>'}
- inn.innerHTML=h;window.scrollTo(0,0)}
+ if(s=="used"){h=usedBuild()}
+ if(s=="estate"){h=estBuild()}
+ inn.innerHTML=h;if(s=="used")usedBind();if(s=="estate")estBind();window.scrollTo(0,0)}
 function apply(){document.documentElement.lang=lang;document.documentElement.dir=lang=="ar"?"rtl":"ltr";
  document.querySelectorAll("[data-i]").forEach(function(e){e.textContent=T(e.getAttribute("data-i"))});
  document.getElementById("q").placeholder=T("search");
@@ -95,7 +134,7 @@ document.querySelectorAll(".langmenu button").forEach(function(b){b.onclick=func
 document.getElementById("q").oninput=tiles;document.getElementById("bk").onclick=function(){location.hash=""};
 window.addEventListener("hashchange",inner);apply();
 var EMN=[["122","e122"],["123","e123"],["180","e180"],["126","e126"],["128","e128"],["121","e121"],["125","e125"],["129","e129"]];
-function emBuild(){var h="";EMN.forEach(function(r){h+='<div class="row"><div class="t"><b>'+T(r[1])+'</b></div><a class="call" href="tel:'+r[0]+'">'+r[0]+'</a></div>'});document.getElementById("emList").innerHTML=h}
+function emBuild(){var h="";EMN.forEach(function(r){h+='<div class="row"><div class="t"><b>'+T(r[1])+'</b></div><a class="call" href="tel:'+r[0]+'">'+r[0]+'</a></div>'});h+='<div class="sub">'+T("nearT")+'</div>';[["ho","hospital"],["ph","pharmacy"]].forEach(function(r){h+='<div class="row"><div class="t"><b>'+T(r[0])+'</b><span>'+T(r[0]+"S")+'</span></div><a class="go" href="https://www.google.com/maps/search/?api=1&query='+r[1]+'" target="_blank" rel="noopener">'+T("hoS2")+'</a></div>'});document.getElementById("emList").innerHTML=h}
 var ep=document.getElementById("ep");
 document.getElementById("eb").onclick=function(e){e.stopPropagation();ls.classList.remove("open");ep.classList.toggle("open")};
 ep.onclick=function(e){e.stopPropagation()};
@@ -103,6 +142,16 @@ document.addEventListener("click",function(){ep.classList.remove("open")});
 document.getElementById("lc").addEventListener("click",function(){ep.classList.remove("open")});
 var _a=apply;apply=function(){_a();emBuild()};apply();
 if(location.hash=="#open")ep.classList.add("open");
+var piUser=null;
+function toast(m){var t=document.getElementById("toast");t.textContent=m;t.style.display="block";setTimeout(function(){t.style.display="none"},3500)}
+function piLabel(){document.getElementById("pibt").textContent=piUser?(T("signedAs")+" @"+piUser):T("signin")}
+document.getElementById("pib").onclick=function(){
+ if(piUser){return}
+ if(!window.Pi){toast(T("needPi"));return}
+ Pi.authenticate(["username"],function(){}).then(function(a){piUser=a.user.username;piLabel()}).catch(function(){});
+};
+var _ap2=apply;apply=function(){_ap2();piLabel()};apply();
+
 
 try{if(window.Pi){Pi.init({version:"2.0",sandbox:false});}}catch(e){}
 </script></body></html>
